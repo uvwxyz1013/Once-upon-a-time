@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2f1816">
+  <title>Wang X.Y. — About Me</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Holtwood+One+SC&family=IM+Fell+French+Canon+SC&family=Klee+One:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme: light; --paper: #f5f0e4; --ink: #1a0f14; --muted: #8b624a; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { min-height: 100%; background: #2f1816; }
+    body { min-height: 100svh; margin: 0; color: var(--ink); }
+    a { -webkit-tap-highlight-color: transparent; }
+    #about-stage {
+      min-height: 100svh; padding: clamp(16px, 4vw, 44px);
+      display: grid; place-items: center; background: #2f1816;
+    }
+    .about-paper {
+      isolation: isolate; position: relative; width: min(940px, 100%);
+      padding: clamp(34px, 6vw, 72px) clamp(26px, 8vw, 92px) clamp(34px, 6vw, 68px);
+      filter: drop-shadow(3px 6px 12px #0006); transform: rotate(-.25deg);
+    }
+    .about-paper::before {
+      content: ''; position: absolute; inset: 0; z-index: -1; background: var(--paper);
+      clip-path: polygon(0 .35%, 12% .12%, 26% .3%, 42% 0, 59% .22%, 76% .05%, 99.8% .25%, 100% 17%, 99.8% 39%, 100% 63%, 99.82% 84%, 100% 99.55%, 83% 99.82%, 66% 99.6%, 47% 100%, 28% 99.78%, 11% 99.94%, .15% 99.7%, 0 78%, .14% 57%, 0 34%);
+    }
+    .about-paper::after {
+      content: ''; position: absolute; inset: 5px; z-index: -1; pointer-events: none; opacity: .09;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%239a7050' filter='url(%23n)' opacity='.28' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
+      mix-blend-mode: multiply;
+    }
+    .about-header { position: relative; padding-bottom: 30px; border-bottom: 1px solid #8b624a55; }
+    .about-kicker {
+      margin: 0 0 24px; color: var(--muted);
+      font: 400 13px/1.4 'IM Fell French Canon SC', Georgia, serif;
+      letter-spacing: .2em; text-transform: uppercase;
+    }
+    .about-title {
+      margin: 0; color: var(--ink);
+      font: 400 clamp(66px, 11vw, 112px)/.98 'IM Fell French Canon SC', Georgia, serif;
+      letter-spacing: -.035em; overflow-wrap: anywhere;
+    }
+    .about-eye {
+      position: absolute; z-index: 5; top: clamp(30px, 5.2vw, 58px); right: clamp(25px, 6vw, 68px);
+      width: clamp(92px, 13vw, 140px); aspect-ratio: 1; padding: 0; border: 0; background: none;
+      filter: drop-shadow(2px 4px 3px #0004); transform: rotate(8deg); pointer-events: none;
+    }
+    .about-eye img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; user-select: none; }
+    .about-eye-white { z-index: 1; }
+    .about-eye-iris { z-index: 2; }
+    .about-eye-socket { z-index: 3; }
+    .about-tear-guide { position: absolute; inset: 0; z-index: 8; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+    .about-tear-hint { opacity: 0; transition: opacity .35s; }
+    .about-tear-ready .about-tear-hint { opacity: 1; }
+    .about-tear-trace { fill: none; stroke: #604429; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 54 360; animation: about-tear-trace 2s linear infinite; }
+    .about-tear-ring { fill: none; stroke: #785a3a; stroke-width: 1.7; opacity: .65; transform-box: fill-box; transform-origin: center; animation: about-tear-ring 2s ease-out infinite; }
+    .about-tear-arrow { fill: #604429; stroke: var(--paper); stroke-width: .7; stroke-linejoin: round; }
+    .about-tear-seam { display: none; }
+    .about-notch {
+      position: absolute; left: -1px; top: calc(var(--tear-y, 150px) + 13px); z-index: 9;
+      width: 16px; height: 28px; background: #2f1816; clip-path: polygon(0 0, 100% 50%, 0 100%); pointer-events: none;
+    }
+    .about-tear-handle {
+      position: absolute; left: -25px; top: var(--tear-y, 150px); z-index: 10; width: 64px; height: 54px;
+      border: 0; padding: 0; background: transparent; cursor: ew-resize; touch-action: none;
+      opacity: 0; pointer-events: none;
+    }
+    .about-tear-ready .about-tear-handle { opacity: 1; pointer-events: auto; }
+    .about-tear-handle:focus-visible { outline: 1px solid #785a3a; outline-offset: 4px; border-radius: 50%; }
+    .about-tear-dragging, .about-tear-dragging * { cursor: grabbing !important; user-select: none !important; }
+    .about-paper.about-is-falling { pointer-events: none; }
+    .about-paper.about-is-tearing::before, .about-paper.about-is-tearing::after { visibility: hidden; }
+    .about-paper.about-is-tearing > .about-header,
+    .about-paper.about-is-tearing > .about-copy,
+    .about-paper.about-is-tearing > .about-footer,
+    .about-paper.about-is-tearing > .about-eye,
+    .about-paper.about-is-tearing > .about-notch { visibility: hidden; }
+    .about-paper-fragment {
+      position: fixed !important; isolation: isolate; margin: 0 !important; z-index: 12;
+      pointer-events: none; will-change: clip-path, transform, opacity;
+    }
+    @keyframes about-tear-trace { from { stroke-dashoffset: 60; } to { stroke-dashoffset: -300; } }
+    @keyframes about-tear-ring { from { transform: scale(.65); opacity: .65; } to { transform: scale(1.5); opacity: 0; } }
+    .about-copy { max-width: 690px; padding-top: 26px; }
+    .about-copy p {
+      margin: 0; color: #332126;
+      font: 400 clamp(18px, 1.95vw, 22px)/1.9 'Klee One', cursive;
+      text-wrap: pretty;
+    }
+    .about-copy p + p { margin-top: 1.15em; }
+    .about-signoff { margin-top: 22px !important; color: #75462f !important; }
+    .about-footer {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px;
+      margin-top: 34px; padding-top: 17px; border-top: 1px solid #8b624a55;
+      font: 400 14px/1.6 'IM Fell French Canon SC', Georgia, serif;
+      letter-spacing: .035em;
+    }
+    .about-email { color: #6c3b2b; text-decoration-thickness: 1px; text-underline-offset: 4px; overflow-wrap: anywhere; }
+    .about-email:hover { color: #cc1a00; }
+    .about-email:focus-visible { outline: 2px dashed #8b593b; outline-offset: 5px; }
+    @media (max-width: 520px) {
+      #about-stage { padding: 13px; }
+      .about-paper { padding: 34px 24px 30px; }
+      .about-header { padding-bottom: 24px; }
+      .about-kicker { margin-bottom: 20px; }
+      .about-title { padding-right: 68px; font-size: clamp(56px, 15vw, 68px); }
+      .about-eye { top: 26px; right: 18px; width: 82px; }
+      .about-copy { padding-top: 21px; }
+      .about-copy p { line-height: 1.8; }
+      .about-footer { align-items: flex-start; flex-direction: column; gap: 10px; margin-top: 26px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .about-tear-trace, .about-tear-ring { animation: none; } .about-tear-arrow animateMotion { display: none; } }
+  </style>
+  <script type="module" crossorigin src="./assets/about-D_H8rIzT.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/page-tear-iMDldx4_.js">
+</head>
+<body>
+  <main id="about-stage">
+    <article class="about-paper" aria-labelledby="about-title">
+      <header class="about-header">
+        <p class="about-kicker">About Me</p>
+        <h1 class="about-title" id="about-title">Wang X.Y.</h1>
+      </header>
+      <div class="about-eye" id="about-eye" aria-hidden="true">
+        <img class="about-eye-white" src="./assets/%E7%9C%BC%E7%99%BD-DHphdsuC.png" alt="" draggable="false">
+        <img class="about-eye-iris" src="./assets/%E7%9C%BC%E7%8F%A0-DiQpPgoA.png" alt="" draggable="false">
+        <img class="about-eye-socket" src="./assets/%E7%9C%BC%E7%9C%B6-CN00Zdr8.png" alt="" draggable="false">
+      </div>
+      <span class="about-notch" aria-hidden="true"></span>
+      <svg class="about-tear-guide" id="about-tear-guide" aria-hidden="true" preserveAspectRatio="none">
+        <g class="about-tear-hint" fill="none">
+          <ellipse class="about-tear-ring" cx="18" cy="0" rx="18" ry="28" />
+          <path class="about-tear-trace" id="about-tear-trace" />
+          <path class="about-tear-arrow" d="M -1 -6 L 10 0 L -1 6 Z">
+            <animateMotion id="about-tear-motion" dur="2s" repeatCount="indefinite" rotate="auto" />
+          </path>
+        </g>
+        <path class="about-tear-seam" id="about-tear-seam" />
+      </svg>
+      <button class="about-tear-handle" id="about-tear-handle" type="button" aria-label="从左侧缺口向右拖动，撕开纸张并返回主页"></button>
+      <div class="about-copy">
+        <p>I like to start with a playful little idea and let imagination take it somewhere unexpected. I’m drawn less to grand themes than to a clever detail, an odd connection, or a situation that takes a surprising turn. I love fantasy, fairy tales, and absurd stories—and finding ways to slip an unexpected twist into things that seem familiar.</p>
+        <p>For me, creating is a kind of open-ended exploration. An initial spark can slowly grow into a story, characters, visuals, and interactions. I hope my work does more than communicate an idea: I want it to create a distinctive experience that leaves people curious, surprised, or quietly smiling.</p>
+        <p class="about-signoff">I hope I never run out of interesting ideas.</p>
+      </div>
+      <footer class="about-footer">
+        <a class="about-email" href="mailto:wangxy12024@shanghaitech.edu.cn">wangxy12024@shanghaitech.edu.cn</a>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>

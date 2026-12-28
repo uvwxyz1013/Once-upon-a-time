@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <rect width="1600" height="900" fill="#e8d8b4"/>
+  <path d="M48 50H1550V848H50Z" fill="none" stroke="#9a7050" stroke-opacity=".4" stroke-dasharray="7 10"/>
+  <text x="800" y="468" text-anchor="middle" font-family="Georgia,serif" font-size="40" fill="#332126">Cover image coming soon</text>
+</svg>
